@@ -1,77 +1,51 @@
-/* Личный кабинет сотрудника: мои заявки, новая заявка */
+/* ===== Личный кабинет сотрудника: «Мои заявки» и «Новая заявка» ===== */
 
 const Employee = {
-  myTickets() {
-    return API.db.tickets.filter(t => t.authorId === App.user.id);
-  },
-
+  /* ---------- Мои заявки: счётчики по статусам, поиск, фильтры, таблица ---------- */
   list(main) {
-    const mine = Employee.myTickets();
-    const count = s => mine.filter(t => t.statusId === s).length;
-    main.innerHTML = `
-      <div class="page-head">
-        <div><h1>Мои заявки</h1><p>Здесь видно, на каком этапе каждая ваша заявка</p></div>
-        <button class="btn" data-go="new">${icon('plus')} Новая заявка</button>
-      </div>
-      <div class="kpis">
-        <div class="kpi k-new"><span>Новые</span><b>${count(STATUS.NEW)}</b></div>
-        <div class="kpi k-work"><span>В работе</span><b>${count(STATUS.WORK)}</b></div>
-        <div class="kpi k-wait"><span>Ожидают ответа</span><b>${count(STATUS.WAIT)}</b></div>
-        <div class="kpi k-done"><span>Выполнены</span><b>${count(STATUS.DONE)}</b></div>
-      </div>
-      ${filtersHtml()}
-      <div class="filters-actions"><span class="found"></span></div>
-      <div class="tickets-box"></div>`;
-    setupFilters(main, Employee.myTickets, { author: false }, () => App.show('tickets'));
+    const mine = () => API.db.tickets.filter(t => t.authorId === App.user.id);
+    const count = s => mine().filter(t => t.statusId === s).length;
+    ticketsPage(main, {
+      title: 'Мои заявки', sub: 'Здесь видно, на каком этапе каждая ваша заявка',
+      button: `<button class="btn" data-go="new">${icon('plus')} Новая заявка</button>`,
+      kpis: [['k-new', 'Новые', count(STATUS.NEW)], ['k-work', 'В работе', count(STATUS.WORK)],
+        ['k-wait', 'Ожидают ответа', count(STATUS.WAIT)], ['k-done', 'Выполнены', count(STATUS.DONE)]],
+      getTickets: mine, author: false
+    });
   },
 
+  /* ---------- Новая заявка: форма ---------- */
   form(main) {
     main.innerHTML = `
-      <div class="page-head"><div><h1>Новая заявка</h1><p>Опишите проблему — специалист IT-отдела возьмёт её в работу</p></div></div>
+      ${pageHead('Новая заявка', 'Опишите проблему — специалист IT-отдела возьмёт её в работу')}
       <div class="card" style="max-width:760px">
         <form id="ticket-form" novalidate>
-          <div class="field">
-            <label for="tf-title">Тема заявки *</label>
-            <input class="input" id="tf-title" name="title" maxlength="100" placeholder="Например: Не печатает принтер в кабинете 105">
-          </div>
+          ${field('Тема заявки *', '<input class="input" name="title" maxlength="100" placeholder="Например: Не печатает принтер в кабинете 105">')}
           <div class="form-row">
-            <div class="field">
-              <label for="tf-cat">Категория *</label>
-              <select class="input" id="tf-cat" name="categoryId">${options('categories', 'Выберите категорию')}</select>
-              <div class="hint" id="tf-cat-hint"></div>
-            </div>
-            <div class="field">
-              <label for="tf-prio">Приоритет *</label>
-              <select class="input" id="tf-prio" name="priorityId">${options('priorities', 'Выберите приоритет', 2)}</select>
-              <div class="hint" id="tf-prio-hint"></div>
-            </div>
+            ${field('Категория *', `<select class="input" name="categoryId">${options('categories', 'Выберите категорию')}</select>`, '<div class="hint" id="cat-hint"></div>')}
+            ${field('Приоритет *', `<select class="input" name="priorityId">${options('priorities', 'Выберите приоритет', 2)}</select>`, '<div class="hint" id="prio-hint"></div>')}
           </div>
-          <div class="field">
-            <label for="tf-desc">Описание проблемы *</label>
-            <textarea class="input" id="tf-desc" name="description" maxlength="1000" placeholder="Что случилось, когда началось, номер кабинета или компьютера"></textarea>
-          </div>
-          <div class="field">
-            <label for="tf-file">Файл или скриншот</label>
-            <input class="input" id="tf-file" name="file" type="file" accept="image/*,.pdf">
-            <div class="hint">JPG, PNG или PDF, не больше 5 МБ</div>
-          </div>
+          ${field('Описание проблемы *', '<textarea class="input" name="description" maxlength="1000" placeholder="Что случилось, когда началось, номер кабинета или компьютера"></textarea>')}
+          ${field('Файл или скриншот', '<input class="input" name="file" type="file" accept="image/*,.pdf">', '<div class="hint">JPG, PNG или PDF, не больше 5 МБ</div>')}
           <div class="form-actions">
             <button class="btn" type="submit">Отправить заявку</button>
             <button class="btn btn-ghost" type="button" data-go="tickets">Отмена</button>
           </div>
         </form>
       </div>`;
-
     const form = $('#ticket-form', main);
+    const f = form.elements;
+
+    // Подсказки под списками: описание категории и срок по приоритету
     const showHints = () => {
-      const cat = find('categories', +form.elements.categoryId.value);
-      const prio = find('priorities', +form.elements.priorityId.value);
-      $('#tf-cat-hint').textContent = cat ? cat.description : '';
-      $('#tf-prio-hint').textContent = prio ? `Срок выполнения — до ${prio.deadlineHours} ч.` : '';
+      $('#cat-hint').textContent = find('categories', +f.categoryId.value)?.description ?? '';
+      const prio = find('priorities', +f.priorityId.value);
+      $('#prio-hint').textContent = prio ? `Срок выполнения — до ${prio.deadlineHours} ч.` : '';
     };
     form.addEventListener('change', showHints);
     showHints();
 
+    // Отправка: проверка полей → POST заявки → первая запись в истории статусов
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const ok = validate(form, {
@@ -82,24 +56,17 @@ const Employee = {
         file: (v, input) => input.files[0]?.size > 5 * 1024 * 1024 ? 'Файл больше 5 МБ' : ''
       });
       if (!ok) return;
-
-      const f = form.elements;
       const now = nowIso();
+      const me = App.user.id;
       const ticket = await API.create('tickets', {
-        title: f.title.value.trim(),
-        description: f.description.value.trim(),
-        createdAt: now,
-        updatedAt: now,
-        authorId: App.user.id,
-        executorId: null,
-        categoryId: +f.categoryId.value,
-        priorityId: +f.priorityId.value,
-        statusId: STATUS.NEW
+        title: f.title.value.trim(), description: f.description.value.trim(),
+        createdAt: now, updatedAt: now, authorId: me, executorId: null,
+        categoryId: +f.categoryId.value, priorityId: +f.priorityId.value, statusId: STATUS.NEW
       });
-      await API.create('statusHistory', { ticketId: ticket.id, statusId: STATUS.NEW, userId: App.user.id, changedAt: now });
-      // Сам файл json-server принять не может, поэтому в переписке сохраняется его название
+      await API.create('statusHistory', { ticketId: ticket.id, statusId: STATUS.NEW, userId: me, changedAt: now });
+      // Сам файл json-server принять не может, поэтому в комментарии сохраняется его название
       const file = f.file.files[0];
-      if (file) await API.create('comments', { ticketId: ticket.id, userId: App.user.id, text: `Прикреплён файл: ${file.name}`, createdAt: now });
+      if (file) await API.create('comments', { ticketId: ticket.id, userId: me, text: `Прикреплён файл: ${file.name}`, createdAt: now });
       toast(`Заявка ${ticketNo(ticket.id)} отправлена`);
       App.show('tickets');
     });

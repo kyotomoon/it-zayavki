@@ -1,6 +1,5 @@
-/*
- * Адрес API (json-server).
- * Пусто — сайт сам найдёт сервер: локальный (http://127.0.0.1:3000) или на том же сайте (Render).
- * На Netlify своего сервера нет, поэтому данные берутся с json-server на Render.
+/* ===== Адрес сервера с данными (json-server) =====
+ * На Netlify своего сервера нет, поэтому сайт берёт данные с json-server на Render.
+ * В остальных случаях (свой компьютер или Render) адрес выбирает api.js, здесь пусто.
  */
 const API_URL = location.hostname.endsWith('netlify.app') ? 'https://it-zayavki.onrender.com/api' : '';

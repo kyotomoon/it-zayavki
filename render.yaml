@@ -1,7 +1,8 @@
+# Настройки хостинга Render: сервис json-server (сайт + API) на бесплатном тарифе
 services:
   - type: web
     name: it-zayavki
     runtime: node
     plan: free
-    buildCommand: npm install
-    startCommand: npm run start:render
+    buildCommand: npm install            # установить json-server
+    startCommand: npm run start:render   # запустить json-server на порту, который выдаёт Render

@@ -1,39 +1,24 @@
-/* Личный кабинет специалиста IT-отдела: назначенные заявки с фильтрами */
+/* ===== Личный кабинет специалиста IT-отдела: «Мои задачи» и «Все заявки» ===== */
 
 const Specialist = {
-  myTasks() {
-    return API.db.tickets.filter(t => t.executorId === App.user.id);
-  },
-
+  /* ---------- Мои задачи: заявки, где я исполнитель ---------- */
   list(main) {
-    const tasks = Specialist.myTasks();
-    const count = s => tasks.filter(t => t.statusId === s).length;
-    const overdue = tasks.filter(isOverdue).length;
-    main.innerHTML = `
-      <div class="page-head">
-        <div><h1>Мои задачи</h1><p>Заявки, которые администратор назначил вам</p></div>
-      </div>
-      <div class="kpis">
-        <div class="kpi k-work"><span>В работе</span><b>${count(STATUS.WORK)}</b></div>
-        <div class="kpi k-wait"><span>Ожидают ответа</span><b>${count(STATUS.WAIT)}</b></div>
-        <div class="kpi k-red"><span>Просрочено</span><b>${overdue}</b></div>
-        <div class="kpi k-done"><span>Выполнено</span><b>${count(STATUS.DONE)}</b></div>
-      </div>
-      ${filtersHtml()}
-      <div class="filters-actions"><span class="found"></span><span>Нажмите на заявку, чтобы изменить статус</span></div>
-      <div class="tickets-box"></div>`;
-    setupFilters(main, Specialist.myTasks, { executor: false }, () => App.show('tasks'));
+    const mine = () => API.db.tickets.filter(t => t.executorId === App.user.id);
+    const count = s => mine().filter(t => t.statusId === s).length;
+    ticketsPage(main, {
+      title: 'Мои задачи', sub: 'Заявки, которые администратор назначил вам',
+      kpis: [['k-work', 'В работе', count(STATUS.WORK)], ['k-wait', 'Ожидают ответа', count(STATUS.WAIT)],
+        ['k-red', 'Просрочено', mine().filter(isOverdue).length], ['k-done', 'Выполнено', count(STATUS.DONE)]],
+      hint: 'Нажмите на заявку, чтобы изменить статус',
+      getTickets: mine, executor: false
+    });
   },
 
-  // Очередь: все заявки отдела, чтобы видеть общую картину
+  /* ---------- Все заявки отдела: только просмотр и комментарии ---------- */
   queue(main) {
-    main.innerHTML = `
-      <div class="page-head">
-        <div><h1>Все заявки</h1><p>Общая очередь IT-отдела (только просмотр и комментарии)</p></div>
-      </div>
-      ${filtersHtml({ executor: true })}
-      <div class="filters-actions"><span class="found"></span></div>
-      <div class="tickets-box"></div>`;
-    setupFilters(main, () => API.db.tickets, {}, () => App.show('queue'));
+    ticketsPage(main, {
+      title: 'Все заявки', sub: 'Общая очередь IT-отдела (только просмотр и комментарии)',
+      getTickets: () => API.db.tickets, byExecutor: true
+    });
   }
 };

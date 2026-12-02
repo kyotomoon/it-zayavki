@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+  <!-- Служебная часть: кодировка, адаптивность, заголовок вкладки, шрифт Inter и стили -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>IT-Заявки — учёт заявок в IT-отдел</title>
@@ -11,7 +12,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Шапка -->
+  <!-- Шапка: логотип, меню (на телефоне прячется под бургер), тема и кнопки входа -->
   <header class="header">
     <div class="container">
       <a class="logo" href="index.html"><img src="img/logo.svg" alt=""><span>IT-Заявки<small>учёт заявок в IT-отдел</small></span></a>
@@ -33,7 +34,7 @@
   </header>
 
   <main id="top">
-    <!-- Первый экран -->
+    <!-- Первый экран: заголовок, кнопки и карточка «Последние заявки» (заполняет home.js) -->
     <section class="hero">
       <div class="container">
         <div>
@@ -62,7 +63,7 @@
       </div>
     </section>
 
-    <!-- Цифры из базы -->
+    <!-- Цифры из базы (заполняет home.js) -->
     <section class="stats-strip">
       <div class="container" id="stats">
         <div class="stat-box"><b>—</b>заявок в базе</div>
@@ -72,7 +73,7 @@
       </div>
     </section>
 
-    <!-- Возможности -->
+    <!-- Возможности: что умеет каждая роль -->
     <section class="section section-tint" id="features">
       <div class="container">
         <div class="section-title">
@@ -102,7 +103,7 @@
       </div>
     </section>
 
-    <!-- Как это работает -->
+    <!-- Как это работает: четыре шага -->
     <section class="section section-white" id="how">
       <div class="container">
         <div class="section-title">
@@ -118,7 +119,7 @@
       </div>
     </section>
 
-    <!-- Категории (загружаются из базы) -->
+    <!-- Категории проблем (загружаются из базы, заполняет home.js) -->
     <section class="section" id="categories">
       <div class="container">
         <div class="section-title">
@@ -129,6 +130,7 @@
       </div>
     </section>
 
+    <!-- Призыв подать заявку -->
     <section class="section" style="padding-top:0">
       <div class="container">
         <div class="cta">
@@ -139,7 +141,7 @@
     </section>
   </main>
 
-  <!-- Подвал -->
+  <!-- Подвал: описание, разделы, контакты -->
   <footer class="footer" id="contacts">
     <div class="container">
       <div>
@@ -161,9 +163,11 @@
     </div>
   </footer>
 
+  <!-- Скрипты: тема, адрес сервера, запросы к API, общие функции, логика главной -->
   <script src="js/theme.js"></script>
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
   <script src="js/home.js"></script>
 </body>
 </html>
